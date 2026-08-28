@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171128">
+<title>Семейный бюджет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#171128; --bg2:#1E1735; --card:#271F42; --card2:#312752;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --ink:#F3EEFF; --muted:#A093C4;
+  --gold:#F2B33D; --rose:#FF6E8E; --mint:#57E0A8; --violet:#8B7BFF; --sky:#5CC8F5;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -10%, #2A2050 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink); font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.45; min-height:100vh;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:540px;margin:0 auto;padding:0 14px}
+h1,h2,h3,.display{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em;margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none !important}
+
+/* ── шапка ── */
+header{padding:calc(16px + env(safe-area-inset-top)) 0 10px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand .t{font-size:13px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.icon-btn{width:38px;height:38px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:17px;border:1px solid var(--line)}
+.balance{margin-top:12px;background:linear-gradient(150deg,var(--card) 0%,#332656 100%);
+  border:1px solid var(--line2);border-radius:24px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,179,61,.25),transparent 70%)}
+.balance .lab{font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.balance .big{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:34px;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.bal-row{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.chip{flex:1;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.chip .k{font-size:11px;color:var(--muted)}
+.chip .v{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;margin-top:2px}
+.up{color:var(--mint)} .down{color:var(--rose)} .g{color:var(--gold)}
+
+/* ── карточки ── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+.card h3{font-size:14px;letter-spacing:.02em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sub{font-size:12.5px;color:var(--muted)}
+.sec-title{margin:22px 0 2px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* ── микрофон (сигнатура) ── */
+.mic-stage{display:grid;place-items:center;padding:22px 0 8px;position:relative}
+.mic{width:132px;height:132px;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:linear-gradient(160deg,#F2B33D,#FF6E8E 70%);color:#1a1128;font-size:46px;
+  box-shadow:0 18px 50px -18px rgba(255,110,142,.75);transition:transform .18s}
+.mic:active{transform:scale(.95)}
+.mic.rec{background:linear-gradient(160deg,#FF6E8E,#8B7BFF)}
+.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(242,179,61,.5);inset:-14px;opacity:0}
+.mic.rec .ring{animation:pulse 1.9s ease-out infinite}
+.mic.rec .ring:nth-child(2){animation-delay:.63s}
+.mic.rec .ring:nth-child(3){animation-delay:1.26s}
+@keyframes pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+.mic-hint{text-align:center;color:var(--muted);font-size:13px;margin-top:12px;min-height:20px}
+.transcript{margin-top:10px;background:rgba(0,0,0,.25);border:1px dashed var(--line2);border-radius:14px;
+  padding:12px;font-size:14px;min-height:46px;color:var(--ink)}
+.transcript:empty:before{content:"Тут появится то, что ты скажешь";color:var(--muted)}
+
+/* ── чек ── */
+.receipt{position:relative;background:#FBF7EF;color:#1B1430;border-radius:6px;padding:14px 14px 12px;margin-top:10px;
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.8)}
+.receipt:before,.receipt:after{content:"";position:absolute;left:0;right:0;height:8px;
+  background:radial-gradient(circle at 5px 0,transparent 5px,#FBF7EF 5px);background-size:10px 8px}
+.receipt:before{top:-7px;transform:rotate(180deg)}
+.receipt:after{bottom:-7px}
+.receipt .rtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.receipt .amt{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:22px}
+.receipt .cat{font-weight:700;font-size:14px}
+.receipt .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{background:#EDE6F7;border:1px solid #D6CBEA;border-radius:999px;padding:4px 10px;font-size:12.5px}
+.tag select,.tag input{background:none;border:0;font-size:12.5px;max-width:130px}
+.receipt .dash{border-top:1px dashed #C9BEDC;margin:10px 0 8px}
+.receipt .rrow{display:flex;gap:8px}
+.mini{border:1px solid #D6CBEA;border-radius:10px;padding:6px 10px;font-size:12.5px;background:#fff}
+.mini.del{color:#B3244B;border-color:#F0C2D0}
+
+/* ── кнопки ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;
+  font-weight:700;font-size:15px;background:var(--gold);color:#221436;font-family:Unbounded,sans-serif;letter-spacing:-.01em}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
+.btn.mint{background:var(--mint);color:#0C2C1E}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+/* ── быстрый ввод ── */
+.grid-cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.catbtn{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;
+  font-size:12px;line-height:1.25;transition:transform .12s,border-color .12s}
+.catbtn .em{font-size:22px;display:block;margin-bottom:4px}
+.catbtn:active{transform:scale(.94)}
+.catbtn.on{border-color:var(--gold);background:#3A2B57}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.key{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:19px;
+  font-family:"JetBrains Mono",monospace;text-align:center}
+.key:active{background:#3A2B57}
+.amount-view{font-family:"JetBrains Mono",monospace;font-size:32px;font-weight:700;text-align:center;padding:8px 0}
+.seg{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:14px}
+.seg button{flex:1;padding:9px;border-radius:11px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--card2);color:var(--ink)}
+
+/* ── прогресс / лимиты ── */
+.lim{margin-top:12px}
+.lim .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar{height:9px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--mint);transition:width .5s ease}
+.bar span.warn{background:var(--gold)} .bar span.over{background:var(--rose)}
+
+/* ── списки ── */
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .ic{width:36px;height:36px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:17px;flex:none}
+.item .txt{flex:1;min-width:0}
+.item .n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .d{font-size:11.5px;color:var(--muted)}
+.item .a{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14.5px;white-space:nowrap}
+.x{color:var(--muted);font-size:18px;padding:0 2px}
+
+/* ── советы ── */
+.tip{border-left:3px solid var(--gold);background:var(--card2);border-radius:0 14px 14px 0;padding:12px 14px;margin-top:10px}
+.tip b{font-family:Unbounded,sans-serif;font-size:13.5px;display:block;margin-bottom:3px}
+.tip.bad{border-color:var(--rose)} .tip.good{border-color:var(--mint)}
+.tip p{margin:0;font-size:13px;color:#D9D1EE}
+
+/* ── нижнее меню ── */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(23,17,40,.92);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav .in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 10px}
+nav button{padding:6px 0;border-radius:12px;font-size:10.5px;color:var(--muted);display:grid;gap:3px;justify-items:center}
+nav button .e{font-size:19px;filter:grayscale(1) opacity(.7)}
+nav button.on{color:var(--ink)} nav button.on .e{filter:none}
+
+/* ── прочее ── */
+.field{margin-top:10px}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line2);
+  border-radius:13px;padding:12px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--violet)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--mint);color:#0C2C1E;
+  padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;box-shadow:0 12px 30px -12px #000}
+.toast.err{background:var(--rose);color:#2B0B15}
+.banner{background:linear-gradient(120deg,#3A2B57,#2A2046);border:1px solid var(--gold);border-radius:16px;padding:14px;margin-top:12px}
+.donut-legend{display:grid;gap:7px;margin-top:12px}
+.donut-legend div{display:flex;align-items:center;gap:8px;font-size:13px}
+.donut-legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.donut-legend b{margin-left:auto;font-family:"JetBrains Mono",monospace}
+.center{text-align:center}
+.loader{padding:60px 0;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<div id="app" class="wrap"><div class="loader">Загружаю бюджет…</div></div>
+
+<nav id="nav" class="hidden"><div class="in">
+  <button data-tab="add" class="on"><span class="e">🎙</span>Записать</button>
+  <button data-tab="home"><span class="e">📊</span>Обзор</button>
+  <button data-tab="tips"><span class="e">💡</span>Советы</button>
+  <button data-tab="save"><span class="e">🏦</span>Копилка</button>
+  <button data-tab="hist"><span class="e">📋</span>История</button>
+</div></nav>
+
+<script>
+/* ═══════════════════ ХРАНИЛИЩЕ ═══════════════════ */
+const mem = {};
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k] ?? null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } }
+};
+
+/* ═══════════════════ СОСТОЯНИЕ ═══════════════════ */
+const S = {
+  api: store.get('api') || '',
+  key: store.get('key') || '',
+  me:  store.get('me')  || '',
+  tab: 'add',
+  data: null,
+  drafts: [],
+  quick: { amount:'', category:'', type:'expense' }
+};
+
+const fmt = n => new Intl.NumberFormat('uk-UA',{minimumFractionDigits:0,maximumFractionDigits:0}).format(Math.round(n||0));
+const fmt2 = n => new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => iso(new Date());
+const monthOf = s => (s||'').slice(0,7);
+const emojiOf = s => { const m = String(s||'').match(/^\p{Extended_Pictographic}+/u); return m ? m[0] : '•'; };
+const nameOf = s => String(s||'').replace(/^\p{Extended_Pictographic}+\s*/u,'').trim() || 'Другое';
+const dayName = s => { const d=new Date(s+'T00:00'); return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}); };
+const CATCOLORS = ['#F2B33D','#FF6E8E','#57E0A8','#8B7BFF','#5CC8F5','#FF9F5A','#C77DFF','#7FD8BE'];
+
+/* ═══════════════════ API ═══════════════════ */
+async function api(action, payload={}){
+  const body = JSON.stringify(Object.assign({action, key:S.key}, payload));
+  const res = await fetch(S.api, { method:'POST', body, redirect:'follow' });
+  const json = await res.json();
+  if(!json.ok) throw new Error(json.error || 'Ошибка сервера');
+  return json;
+}
+async function reload(){
+  const d = await api('bootstrap');
+  S.data = d;
+  if(!S.me && d.people.length){ S.me = d.people[0]; store.set('me', S.me); }
+  return d;
+}
+
+function toast(msg, err){
+  const t = document.createElement('div');
+  t.className = 'toast' + (err?' err':'');
+  t.textContent = msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2600);
+}
+
+/* ═══════════════════ РАЗБОР РЕЧИ ═══════════════════ */
+const NUMWORDS = {
+  'ноль':0,'один':1,'одна':1,'одну':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,
+  'восемь':8,'девять':9,'десять':10,'одиннадцать':11,'двенадцать':12,'тринадцать':13,'четырнадцать':14,
+  'пятнадцать':15,'шестнадцать':16,'семнадцать':17,'восемнадцать':18,'девятнадцать':19,'двадцать':20,
+  'тридцать':30,'сорок':40,'пятьдесят':50,'шестьдесят':60,'семьдесят':70,'восемьдесят':80,'девяносто':90,
+  'сто':100,'двести':200,'триста':300,'четыреста':400,'пятьсот':500,'шестьсот':600,'семьсот':700,
+  'восемьсот':800,'девятьсот':900,'полторы':1.5,'полтора':1.5,'пол':0.5
+};
+const THOUSAND = /^(тысяч[аиу]?|тыс|к)$/;
+
+function wordsToNumber(tokens){
+  let total = 0, cur = 0, found = false;
+  for(const t of tokens){
+    if(THOUSAND.test(t)){ cur = cur || 1; total += cur*1000; cur = 0; found = true; continue; }
+    if(NUMWORDS[t] !== undefined){ cur += NUMWORDS[t]; found = true; continue; }
+    if(/^\d+$/.test(t)){ cur += Number(t); found = true; continue; }
+    return found ? total+cur : null;
+  }
+  return found ? total+cur : null;
+}
+
+const KEYWORDS = [
+  ['продукт', ['атб','сільпо','сильпо','рост','посад','класс','новус','варус','магазин','продукт','еда','покушал','шаурма','суши','пицц','бургер','буфет','кулиничи','шоколад','хлеб','молок','мяс','кофе','обед','ужин','завтрак','столов','кафе','фастфуд','мороженое','вода']],
+  ['алкогол', ['пиво','пивн','ремесл','вино','алкогол','бар','виски','водк','коньяк','легенда','сидр','настойк']],
+  ['сигарет', ['сигарет','табак','стик','вейп','парламент','мальборо','кент','под ']],
+  ['транспорт',['такси','таксі','убер','болт','uklon','уклон','метро','автобус','маршрутк','проезд','трамвай','поезд','билет на']],
+  ['бензин',  ['бензин','заправ','окко','wog','укрнафт','топлив','дизель','газ на авто','солярк']],
+  ['салон',   ['маникюр','манікюр','бров','ресниц','барбер','стрижк','салон','ногт','педикюр','парикмахер','массаж']],
+  ['косметик',['ева','eva','космет','крем','шампун','порошок','макияж','майкап','прокладк','зубн','бытов','мыл','стиральн']],
+  ['коммунал',['коммунал','комуналк','свет','электр','вода счет','отоплен','тепло','газ за']],
+  ['квартплат',['квартплат','аренд','квартир','жиль','съем']],
+  ['погашение',['долг','кредит','моно','рассрочк','погашен','приват кредит','смеш']],
+  ['здоров',  ['аптек','лекарств','врач','таблет','анализ','стоматолог','зуб','больниц','витамин','рецепт','узи']],
+  ['друго',   ['кальян','подарок','день рождения','др ','цвет','новая почта','temu','темy','мобильн','пополнение','интернет','связь','кино','игр','одежд','обув','кроссовк']]
+];
+
+function detectCategory(text, cats){
+  const t = ' ' + text.toLowerCase() + ' ';
+  for(const [frag, words] of KEYWORDS){
+    if(words.some(w => t.includes(w))){
+      const hit = cats.find(c => nameOf(c).toLowerCase().includes(frag));
+      if(hit) return hit;
+    }
+  }
+  const direct = cats.find(c => t.includes(nameOf(c).toLowerCase().slice(0,5)));
+  return direct || cats.find(c => nameOf(c).toLowerCase().startsWith('друг')) || cats[0];
+}
+
+function detectDate(text){
+  const t = text.toLowerCase();
+  const d = new Date();
+  if(/позавчера/.test(t)) { d.setDate(d.getDate()-2); return {date:iso(d), hit:'позавчера'}; }
+  if(/вчера/.test(t))     { d.setDate(d.getDate()-1); return {date:iso(d), hit:'вчера'}; }
+  const MON = ['январ','феврал','март','апрел','ма','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+  let m = t.match(/(\d{1,2})\s*(январ|феврал|март|апрел|мая|май|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё]*/);
+  if(m){
+    const mi = MON.findIndex(x => m[2].startsWith(x));
+    if(mi>=0){ const dd = new Date(d.getFullYear(), mi, Number(m[1])); if(dd>d) dd.setFullYear(dd.getFullYear()-1); return {date:iso(dd), hit:m[0]}; }
+  }
+  m = t.match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/);
+  if(m){
+    const yr = m[3] ? (m[3].length===2 ? 2000+Number(m[3]) : Number(m[3])) : d.getFullYear();
+    return {date:iso(new Date(yr, Number(m[2])-1, Number(m[1]))), hit:m[0]};
+  }
+  return {date:today(), hit:''};
+}
+
+function detectPerson(text, people, me){
+  const t = ' ' + text.toLowerCase() + ' ';
+  for(const p of people){
+    const short = p.toLowerCase().slice(0,4);
+    if(t.includes(short)) return p;
+  }
+  if(/\b(жена|жене|супруг)/.test(t)){ const other = people.find(p=>p!==me); if(other) return other; }
+  return me;
+}
+
+const INCOME_RE = /(зарплат|зп\b|аванс|получил|получила|пришл[оа]|доход|впо|премия|выплат|продал|вернул[аи]? долг)/i;
+const SAVE_RE   = /(отложил|отложила|откладыв|накопил|копилк|в накоплен|на депозит|сберег)/i;
+
+function parseSpeech(raw){
+  const cats = S.data.categories, people = S.data.people;
+  let text = raw.replace(/\s+/g,' ').trim();
+  if(!text) return [];
+
+  // Дробим на отдельные записи
+  let parts = text.split(/\s*(?:,|;| и | плюс | потом | также | ещё | еще | далее )\s*/i).filter(Boolean);
+  const chunks = [];
+  for(const p of parts){
+    const hasNum = /\d/.test(p) || Object.keys(NUMWORDS).some(w => p.toLowerCase().includes(w));
+    if(!hasNum && chunks.length) chunks[chunks.length-1] += ' ' + p;
+    else chunks.push(p);
+  }
+
+  return chunks.map(ch => {
+    const low = ch.toLowerCase();
+    const dt = detectDate(low);
+    const rest = dt.hit ? low.replace(dt.hit, ' ') : low;   // дата не должна уйти в сумму
+    let amount = 0, amtHit = '';
+
+    const digits = rest.match(/(\d+(?:[.,]\d+)?)\s*(тыс[а-яё]*|к(?![а-яёa-z]))?/);
+    if(digits){
+      amount = parseFloat(digits[1].replace(',','.'));
+      if(digits[2]) amount *= 1000;
+      amtHit = digits[0];
+    } else {
+      const toks = rest.replace(/[^\p{L}\s]/gu,' ').split(/\s+/);
+      for(let i=0;i<toks.length;i++){
+        if(NUMWORDS[toks[i]] !== undefined || THOUSAND.test(toks[i])){
+          const slice = toks.slice(i).filter(t => NUMWORDS[t]!==undefined || THOUSAND.test(t) || /^\d+$/.test(t));
+          const n = wordsToNumber(slice);
+          if(n){ amount = n; amtHit = slice.join(' '); }
+          break;
+        }
+      }
+    }
+    if(!amount) return null;
+
+    const type = SAVE_RE.test(low) ? 'saving' : INCOME_RE.test(low) ? 'income' : 'expense';
+    const person = detectPerson(low, people, S.me);
+
+    let comment = ch
+      .replace(new RegExp(amtHit.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ')
+      .replace(/\b(грн|гривен[ь]?|гривн\w*|₴|гр\b)\b/ig,' ')
+      .replace(/\b(потратил[а]?|купил[а]?|заплатил[а]?|отдал[а]?|ушло|за|на|в|у|мне|я|себе)\b/ig,' ')
+      .replace(dt.hit || '~~~', ' ')
+      .replace(new RegExp('(^|\\s)' + person.toLowerCase().slice(0,3) + '[а-яё]*','ig'), ' ')
+      .replace(/\s+/g,' ').trim();
+    comment = comment.charAt(0).toUpperCase() + comment.slice(1);
+
+    const out = { type, amount, date: dt.date, person, comment, raw: ch };
+    if(type === 'income'){
+      const src = S.data.sources.find(s => low.includes(s.toLowerCase().slice(0,4)));
+      out.source = src || 'Другое';
+    } else if(type === 'expense'){
+      out.category = detectCategory(low, cats);
+    }
+    return out;
+  }).filter(Boolean);
+}
+
+/* ═══════════════════ АНАЛИТИКА ═══════════════════ */
+function calc(){
+  const d = S.data, m = monthOf(today());
+  const prevD = new Date(); prevD.setDate(1); prevD.setMonth(prevD.getMonth()-1);
+  const pm = monthOf(iso(prevD));
+
+  const inc = d.incomes.reduce((s,x)=>s+x.amount,0);
+  const exp = d.expenses.reduce((s,x)=>s+x.amount,0);
+  const monthExp = d.expenses.filter(x=>monthOf(x.date)===m);
+  const monthInc = d.incomes.filter(x=>monthOf(x.date)===m);
+  const prevExp  = d.expenses.filter(x=>monthOf(x.date)===pm);
+
+  const byCat = {}, byCatPrev = {}, byPerson = {};
+  monthExp.forEach(x=>{ byCat[x.category]=(byCat[x.category]||0)+x.amount;
+                        byPerson[x.person]=(byPerson[x.person]||0)+x.amount; });
+  prevExp.forEach(x=>{ byCatPrev[x.category]=(byCatPrev[x.category]||0)+x.amount; });
+
+  const days = new Date().getDate();
+  const dim = new Date(new Date().getFullYear(), new Date().getMonth()+1, 0).getDate();
+  const spentM = monthExp.reduce((s,x)=>s+x.amount,0);
+  const savedTotal = d.savings.reduce((s,x)=>s+x.amount,0);
+
+  return {
+    m, pm, inc, exp, balance: inc-exp,
+    monthExp, monthInc, prevExp, byCat, byCatPrev, byPerson,
+    spentM, gotM: monthInc.reduce((s,x)=>s+x.amount,0),
+    prevSpent: prevExp.reduce((s,x)=>s+x.amount,0),
+    perDay: days ? spentM/days : 0,
+    forecast: days ? spentM/days*dim : 0,
+    dim, days,
+    debtOpen: d.debts.filter(x=>x.status!=='closed').reduce((s,x)=>s+x.amount,0),
+    savedTotal
+  };
+}
+
+function svgDonut(entries, total){
+  if(!total) return '<div class="sub center" style="padding:20px 0">Пока нет трат в этом месяце</div>';
+  const R=54, C=2*Math.PI*R; let off=0;
+  const arcs = entries.map(([cat,val],i)=>{
+    const len = C*val/total;
+    const s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${CATCOLORS[i%CATCOLORS.length]}"
+      stroke-width="20" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+    off += len; return s;
+  }).join('');
+  return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center">
+    <svg width="140" height="140" viewBox="0 0 140 140">${arcs}
+      <text x="70" y="66" text-anchor="middle" fill="#A093C4" font-size="10" font-family="Manrope">за месяц</text>
+      <text x="70" y="84" text-anchor="middle" fill="#F3EEFF" font-size="17" font-weight="700" font-family="JetBrains Mono">${fmt(total)}</text>
+    </svg>
+    <div class="donut-legend" style="flex:1;min-width:180px">
+      ${entries.map(([c,v],i)=>`<div><i style="background:${CATCOLORS[i%CATCOLORS.length]}"></i>${nameOf(c)}<b>${fmt(v)} ₴</b></div>`).join('')}
+    </div></div>`;
+}
+
+function svgBars(expenses){
+  const days=14, arr=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=iso(d);
+    arr.push([k, expenses.filter(x=>x.date===k).reduce((s,x)=>s+x.amount,0)]);
+  }
+  const max = Math.max(...arr.map(a=>a[1]), 1);
+  const W=100/days;
+  return `<svg viewBox="0 0 100 46" preserveAspectRatio="none" style="width:100%;height:110px">
+    ${arr.map((a,i)=>{
+      const h = a[1]/max*38;
+      const c = a[1] ? (i===days-1?'#F2B33D':'#8B7BFF') : 'rgba(255,255,255,.09)';
+      return `<rect x="${i*W+1}" y="${42-h}" width="${W-2}" height="${Math.max(h,1.5)}" rx="1" fill="${c}"/>`;
+    }).join('')}
+  </svg>
+  <div class="sub" style="display:flex;justify-content:space-between">
+    <span>${dayName(arr[0][0])}</span><span>сегодня ${fmt(arr[days-1][1])} ₴</span></div>`;
+}
+
+function buildTips(c){
+  const tips = [];
+  const d = S.data;
+
+  if(c.gotM){
+    const p = Math.round(c.spentM/c.gotM*100);
+    tips.push({cls: p>90?'bad':p>70?'':'good', t:`Потрачено ${p}% дохода месяца`,
+      p:`Доход ${fmt(c.gotM)} ₴, расходы ${fmt(c.spentM)} ₴. ${p>90?'Почти всё в ноль — тормози необязательные категории.':p>70?'Норма, но откладывать пока нечего.':'Есть запас — самое время отложить.'}`});
+  }
+  if(c.spentM && c.days>2){
+    tips.push({cls: c.forecast>c.gotM && c.gotM ? 'bad':'', t:`Прогноз до конца месяца — ${fmt(c.forecast)} ₴`,
+      p:`Сейчас средний темп ${fmt(c.perDay)} ₴ в день. Осталось ${c.dim-c.days} дн.`});
+  }
+  // Рост категорий
+  const growth = Object.keys(c.byCat).map(k=>[k, c.byCat[k], c.byCatPrev[k]||0])
+    .filter(x=>x[2]>0 && x[1]>x[2]*1.25 && x[1]-x[2]>300)
+    .sort((a,b)=>(b[1]-b[2])-(a[1]-a[2]))[0];
+  if(growth){
+    tips.push({cls:'bad', t:`${nameOf(growth[0])} растёт`,
+      p:`В этом месяце ${fmt(growth[1])} ₴ против ${fmt(growth[2])} ₴ в прошлом. Разница +${fmt(growth[1]-growth[2])} ₴.`});
+  }
+  // Мелкие частые траты
+  const cnt = {};
+  c.monthExp.forEach(x=>{ cnt[x.category]=cnt[x.category]||{n:0,s:0}; cnt[x.category].n++; cnt[x.category].s+=x.amount; });
+  const leak = Object.entries(cnt).filter(([,v])=>v.n>=6 && v.s/v.n<400).sort((a,b)=>b[1].s-a[1].s)[0];
+  if(leak){
+    tips.push({t:`${nameOf(leak[0])}: ${leak[1].n} мелких покупок`,
+      p:`Средний чек ${fmt(leak[1].s/leak[1].n)} ₴, всего ${fmt(leak[1].s)} ₴. За год это ≈ ${fmt(leak[1].s*12)} ₴.`});
+  }
+  // Что можно срезать
+  const soft = Object.entries(c.byCat).filter(([k])=>/алкогол|сигарет|салон|космет|друго|кальян/i.test(nameOf(k)))
+    .sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const softSum = soft.reduce((s,x)=>s+x[1],0);
+  if(softSum>500){
+    tips.push({cls:'good', t:`Срезать 20% необязательного = ${fmt(softSum*0.2)} ₴ в месяц`,
+      p:`${soft.map(x=>nameOf(x[0])+' '+fmt(x[1])+' ₴').join(', ')}. За год выходит ${fmt(softSum*0.2*12)} ₴ — это и есть подушка.`});
+  }
+  // Долги
+  if(c.debtOpen>0){
+    const paid = d.expenses.filter(x=>/погашен|долг/i.test(x.category)).slice(-3).reduce((s,x)=>s+x.amount,0)/3 || 0;
+    tips.push({cls:'bad', t:`Открытых долгов ${fmt(c.debtOpen)} ₴`,
+      p: paid>0 ? `При платеже ~${fmt(paid)} ₴ закроешь примерно за ${Math.ceil(c.debtOpen/paid)} мес.` : 'Заведи фиксированный платёж — так видно дату закрытия.'});
+  }
+  // Лимиты
+  Object.entries(S.data.limits||{}).forEach(([cat,lim])=>{
+    const used = c.byCat[cat]||0;
+    if(lim && used>lim) tips.push({cls:'bad', t:`Лимит «${nameOf(cat)}» превышен`, p:`${fmt(used)} из ${fmt(lim)} ₴ — перерасход ${fmt(used-lim)} ₴.`});
+    else if(lim && used>lim*0.8) tips.push({t:`«${nameOf(cat)}» близко к лимиту`, p:`${fmt(used)} из ${fmt(lim)} ₴, осталось ${fmt(lim-used)} ₴ до конца месяца.`});
+  });
+  if(!tips.length) tips.push({cls:'good', t:'Пока всё ровно', p:'Записывай траты пару недель — появятся выводы по категориям и темпу.'});
+  return tips;
+}
+
+/* ═══════════════════ ЭКРАНЫ ═══════════════════ */
+function render(){
+  const app = document.getElementById('app');
+  if(!S.api || !S.key) return app.innerHTML = viewSetup(), bind();
+  if(!S.data) return;
+  const c = calc();
+  app.innerHTML = viewHeader(c) + ({
+    add: viewAdd, home: ()=>viewHome(c), tips: ()=>viewTips(c),
+    save: ()=>viewSave(c), hist: viewHist
+  })[S.tab](c);
+  document.getElementById('nav').classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===S.tab));
+  bind();
+}
+
+function viewSetup(){
+  return `<header><div class="brand"><div><h1 style="font-size:20px">Семейный бюджет</h1>
+    <div class="t" style="margin-top:4px">Первый запуск</div></div></div></header>
+  <div class="card">
+    <h3>🔌 Подключение к таблице</h3>
+    <p class="sub">Вставь адрес веб-приложения Apps Script и ключ доступа из Code.gs.</p>
+    <div class="field"><label>URL веб-приложения</label>
+      <input id="set-api" placeholder="https://script.google.com/macros/s/.../exec" value="${S.api}"></div>
+    <div class="field"><label>Ключ доступа</label>
+      <input id="set-key" placeholder="kurov-budget-2026" value="${S.key}"></div>
+    <div style="margin-top:14px"><button class="btn" id="do-connect">Подключить</button></div>
+  </div>`;
+}
+
+function viewHeader(c){
+  return `<header>
+    <div class="brand">
+      <div><div class="t">Алексей и Алла</div>
+        <h1 style="font-size:19px;margin-top:2px">Семейный бюджет</h1></div>
+      <button class="icon-btn" id="open-settings">⚙️</button>
+    </div>
+    <div class="balance">
+      <div class="lab">Общий баланс</div>
+      <div class="big ${c.balance<0?'down':''}">${fmt2(c.balance)} ₴</div>
+      <div class="bal-row">
+        <div class="chip"><div class="k">Доход, мес.</div><div class="v up">${fmt(c.gotM)} ₴</div></div>
+        <div class="chip"><div class="k">Расход, мес.</div><div class="v down">${fmt(c.spentM)} ₴</div></div>
+        <div class="chip"><div class="k">Долги</div><div class="v g">${fmt(c.debtOpen)} ₴</div></div>
+      </div>
+    </div></header>`;
+}
+
+/* ── Записать ── */
+function viewAdd(){
+  const cats = S.data.categories.slice(0,12);
+  const drafts = S.drafts.map((d,i)=>receiptHTML(d,i)).join('');
+  const canVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  return `
+  <div class="card">
+    <div class="seg" id="who">${S.data.people.map(p=>`<button data-p="${p}" class="${p===S.me?'on':''}">${p}</button>`).join('')}</div>
+    <div class="mic-stage">
+      <button class="mic" id="mic"><span class="ring"></span><span class="ring"></span><span class="ring"></span>🎙</button>
+    </div>
+    <div class="mic-hint" id="mic-hint">${canVoice
+      ? 'Нажми и скажи: «АТБ 450, такси 130 и вчера пиво 200»'
+      : 'Голос в этом браузере не работает — набери текст, разберу так же'}</div>
+    <div class="transcript" id="transcript" contenteditable="true" spellcheck="false"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="parse-btn">Разобрать</button>
+      <button class="btn ghost" id="clear-btn">Очистить</button>
+    </div>
+  </div>
+
+  ${S.drafts.length ? `<div class="sec-title">Проверь и сохрани</div>${drafts}
+    <div style="margin-top:12px"><button class="btn" id="save-all">Записать ${S.drafts.length} шт. на ${fmt(S.drafts.reduce((s,x)=>s+Number(x.amount||0),0))} ₴</button></div>` : ''}
+
+  <div class="sec-title">Быстрый ввод</div>
+  <div class="card">
+    <div class="seg" id="qtype">
+      <button data-t="expense" class="${S.quick.type==='expense'?'on':''}">Расход</button>
+      <button data-t="income" class="${S.quick.type==='income'?'on':''}">Доход</button>
+      <button data-t="saving" class="${S.quick.type==='saving'?'on':''}">В копилку</button>
+    </div>
+    <div class="amount-view" id="qamount">${S.quick.amount || '0'} ₴</div>
+    ${S.quick.type==='expense' ? `<div class="grid-cat" id="qcats">
+      ${cats.map(c=>`<button class="catbtn ${S.quick.category===c?'on':''}" data-c="${c}">
+        <span class="em">${emojiOf(c)}</span>${nameOf(c)}</button>`).join('')}</div>` :
+      S.quick.type==='income' ? `<div class="grid-cat" id="qcats">
+      ${S.data.sources.slice(0,6).map(c=>`<button class="catbtn ${S.quick.category===c?'on':''}" data-c="${c}">
+        <span class="em">💰</span>${c}</button>`).join('')}</div>` : ''}
+    <div class="pad" id="pad">
+      ${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}
+    </div>
+    <div style="margin-top:10px"><button class="btn mint" id="qsave">Записать</button></div>
+  </div>`;
+}
+
+function receiptHTML(d,i){
+  const isExp = d.type==='expense';
+  const opts = isExp ? S.data.categories : d.type==='income' ? S.data.sources : [];
+  const label = isExp ? d.category : d.type==='income' ? d.source : '🏦 В копилку';
+  return `<div class="receipt" data-i="${i}">
+    <div class="rtop">
+      <div class="cat">${d.type==='income'?'⬆️ Доход':d.type==='saving'?'🏦 Накопление':'⬇️ Расход'}</div>
+      <input class="amt" style="width:110px;text-align:right;border:0;background:none" data-f="amount" value="${d.amount}">
+    </div>
+    <div class="meta">
+      ${opts.length ? `<span class="tag"><select data-f="${isExp?'category':'source'}">
+        ${opts.map(o=>`<option ${o===label?'selected':''}>${o}</option>`).join('')}</select></span>`
+        : `<span class="tag">${label}</span>`}
+      <span class="tag"><select data-f="person">${S.data.people.map(p=>`<option ${p===d.person?'selected':''}>${p}</option>`).join('')}</select></span>
+      <span class="tag"><input type="date" data-f="date" value="${d.date}"></span>
+    </div>
+    <div class="dash"></div>
+    <div class="rrow">
+      <input class="mini" style="flex:1" data-f="comment" placeholder="Комментарий" value="${(d.comment||'').replace(/"/g,'&quot;')}">
+      <button class="mini del" data-del="${i}">Убрать</button>
+    </div>
+  </div>`;
+}
+
+/* ── Обзор ── */
+function viewHome(c){
+  const entries = Object.entries(c.byCat).sort((a,b)=>b[1]-a[1]);
+  const top = entries.slice(0,6);
+  const rest = entries.slice(6).reduce((s,x)=>s+x[1],0);
+  if(rest) top.push(['💡 Прочее', rest]);
+  const limits = Object.entries(S.data.limits||{});
+  const people = Object.entries(c.byPerson).sort((a,b)=>b[1]-a[1]);
+
+  return `
+  <div class="card"><h3>🍩 Куда ушли деньги</h3>${svgDonut(top, c.spentM)}</div>
+
+  <div class="card"><h3>📈 Последние 14 дней</h3>${svgBars(S.data.expenses)}
+    <div class="row" style="margin-top:12px">
+      <div class="chip"><div class="k">В день</div><div class="v">${fmt(c.perDay)} ₴</div></div>
+      <div class="chip"><div class="k">Прогноз мес.</div><div class="v">${fmt(c.forecast)} ₴</div></div>
+      <div class="chip"><div class="k">Прошлый мес.</div><div class="v">${fmt(c.prevSpent)} ₴</div></div>
+    </div>
+  </div>
+
+  <div class="card"><h3>👥 Кто сколько тратит</h3>
+    ${people.length ? people.map(([p,v])=>`
+      <div class="lim"><div class="top"><span>${p}</span><span class="mono">${fmt(v)} ₴</span></div>
+      <div class="bar"><span style="width:${Math.round(v/Math.max(c.spentM,1)*100)}%;background:${p===S.me?'var(--gold)':'var(--violet)'}"></span></div></div>`).join('')
+      : '<div class="sub">Нет данных за месяц</div>'}
+  </div>
+
+  <div class="card"><h3>🎯 Лимиты на месяц</h3>
+    ${limits.length ? limits.map(([cat,lim])=>{
+      const used = c.byCat[cat]||0, pct = Math.min(used/lim*100,100);
+      const cls = used>lim?'over':used>lim*0.8?'warn':'';
+      return `<div class="lim"><div class="top"><span>${emojiOf(cat)} ${nameOf(cat)}</span>
+        <span class="mono ${used>lim?'down':''}">${fmt(used)} / ${fmt(lim)}</span></div>
+        <div class="bar"><span class="${cls}" style="width:${pct}%"></span></div></div>`;
+    }).join('') : '<div class="sub">Лимиты не заданы — задай в настройках, и я буду предупреждать заранее.</div>'}
+    <div style="margin-top:14px"><button class="btn ghost" id="open-limits">Настроить лимиты</button></div>
+  </div>
+
+  ${S.data.debts.filter(d=>d.status!=='closed').length ? `<div class="card"><h3>💳 Долги</h3>
+    ${S.data.debts.filter(d=>d.status!=='closed').map(d=>`
+      <div class="item"><div class="ic">💳</div>
+        <div class="txt"><div class="n">${d.to || d.from}</div><div class="d">с ${dayName(d.date)}</div></div>
+        <div class="a">${fmt(d.amount)} ₴</div>
+        <button class="mini" style="background:var(--card2);border-color:var(--line2);color:var(--ink)" data-pay="${d.id}">Платёж</button>
+      </div>`).join('')}</div>` : ''}`;
+}
+
+/* ── Советы ── */
+function viewTips(c){
+  return `<div class="sec-title">Что видно по цифрам</div>
+    ${buildTips(c).map(t=>`<div class="tip ${t.cls||''}"><b>${t.t}</b><p>${t.p}</p></div>`).join('')}
+    <div class="card" style="margin-top:16px"><h3>📊 Категории: месяц к месяцу</h3>
+      ${Object.entries(c.byCat).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>{
+        const p = c.byCatPrev[k]||0, diff = p ? Math.round((v-p)/p*100) : null;
+        return `<div class="item"><div class="ic">${emojiOf(k)}</div>
+          <div class="txt"><div class="n">${nameOf(k)}</div>
+          <div class="d">${p? 'в прошлом месяце '+fmt(p)+' ₴' : 'новая категория месяца'}</div></div>
+          <div class="a">${fmt(v)} ₴ ${diff!==null?`<span class="${diff>0?'down':'up'}" style="font-size:11px"> ${diff>0?'+':''}${diff}%</span>`:''}</div></div>`;
+      }).join('') || '<div class="sub">Нет трат в этом месяце</div>'}
+    </div>`;
+}
+
+/* ── Копилка ── */
+function viewSave(c){
+  const st = S.data.settings || {};
+  const goal = Number(st.goal||0), goalName = st.goalName || 'Подушка безопасности';
+  const pct = goal ? Math.min(c.savedTotal/goal*100, 100) : 0;
+  const rate = Number(st.savePct||10);
+  const advise = Math.round(c.gotM*rate/100);
+  const day = Number(st.remindDay||5);
+  const savedThisMonth = S.data.savings.filter(x=>monthOf(x.date)===c.m).reduce((s,x)=>s+x.amount,0);
+  const due = new Date().getDate() >= day && !savedThisMonth;
+
+  return `
+  ${due ? `<div class="banner"><b>🔔 Пора отложить</b>
+    <p class="sub" style="margin:6px 0 10px">Сегодня ${new Date().getDate()}-е, а в этом месяце в копилку ещё ничего не ушло.
+    ${c.gotM?`С дохода ${fmt(c.gotM)} ₴ по правилу ${rate}% это ${fmt(advise)} ₴.`:''}</p>
+    <button class="btn mint" id="save-now" data-amt="${advise||0}">Отложить ${fmt(advise||0)} ₴</button></div>` : ''}
+
+  <div class="card"><h3>🏦 ${goalName}</h3>
+    <div class="mono" style="font-size:28px;font-weight:700">${fmt(c.savedTotal)} ₴${goal?` <span class="sub" style="font-size:14px">из ${fmt(goal)}</span>`:''}</div>
+    ${goal?`<div class="bar" style="margin-top:10px;height:12px"><span style="width:${pct}%"></span></div>
+      <div class="sub" style="margin-top:6px">${pct>=100?'Цель закрыта 🎉':`Осталось ${fmt(goal-c.savedTotal)} ₴`}</div>`:''}
+    <div class="row" style="margin-top:14px">
+      <button class="btn mint" id="save-now" data-amt="${advise||500}">Отложить ${fmt(advise||500)} ₴</button>
+      <button class="btn ghost" id="open-goal">Настроить цель</button>
+    </div>
+    <div class="sub" style="margin-top:10px">В этом месяце отложено: <b class="mono">${fmt(savedThisMonth)} ₴</b>. Напоминание — ${day}-го числа.</div>
+  </div>
+
+  <div class="card"><h3>📥 История накоплений</h3>
+    ${S.data.savings.slice().reverse().slice(0,20).map(x=>`
+      <div class="item"><div class="ic">🏦</div>
+        <div class="txt"><div class="n">${x.comment||'Отложено'}</div><div class="d">${dayName(x.date)} · ${x.person}</div></div>
+        <div class="a up">+${fmt(x.amount)} ₴</div>
+        <button class="x" data-del-kind="saving" data-del-id="${x.id}">✕</button></div>`).join('')
+      || '<div class="sub">Пока пусто. Первая тысяча — самая тяжёлая.</div>'}
+  </div>`;
+}
+
+/* ── История ── */
+function viewHist(){
+  const all = [
+    ...S.data.expenses.map(x=>({...x, kind:'expense'})),
+    ...S.data.incomes.map(x=>({...x, kind:'income'}))
+  ].sort((a,b)=> a.date<b.date?1:a.date>b.date?-1: (a.id<b.id?1:-1)).slice(0,120);
+
+  const groups = {};
+  all.forEach(x=>{ (groups[x.date]=groups[x.date]||[]).push(x); });
+
+  return Object.entries(groups).map(([date,items])=>{
+    const sum = items.reduce((s,x)=> s + (x.kind==='income'? x.amount : -x.amount), 0);
+    return `<div class="sec-title">${dayName(date)} <span class="mono" style="float:right;color:${sum<0?'var(--rose)':'var(--mint)'}">${sum>0?'+':''}${fmt(sum)} ₴</span></div>
+    <div class="card">${items.map(x=>`
+      <div class="item"><div class="ic">${x.kind==='income'?'💰':emojiOf(x.category)}</div>
+        <div class="txt"><div class="n">${x.kind==='income'? x.source : nameOf(x.category)}${x.comment?` · <span class="sub">${x.comment}</span>`:''}</div>
+          <div class="d">${x.person}</div></div>
+        <div class="a ${x.kind==='income'?'up':''}">${x.kind==='income'?'+':'−'}${fmt(x.amount)} ₴</div>
+        <button class="x" data-del-kind="${x.kind}" data-del-id="${x.id}">✕</button></div>`).join('')}</div>`;
+  }).join('') || '<div class="card sub">Записей пока нет</div>';
+}
+
+/* ═══════════════════ МОДАЛКИ ═══════════════════ */
+function modal(title, inner, onSave){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(10,6,20,.75);z-index:70;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)';
+  box.innerHTML = `<div style="background:var(--bg2);width:100%;max-width:540px;border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto">
+    <h2 style="font-size:17px;margin-bottom:12px">${title}</h2><div id="mbody">${inner}</div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" id="mclose">Закрыть</button>
+      ${onSave?'<button class="btn" id="msave">Сохранить</button>':''}
+    </div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#mclose').onclick = ()=>box.remove();
+  box.onclick = e => { if(e.target===box) box.remove(); };
+  if(onSave) box.querySelector('#msave').onclick = async ()=>{ await onSave(box); box.remove(); };
+  return box;
+}
+
+function openSettings(){
+  const st = S.data.settings||{};
+  modal('⚙️ Настройки', `
+    <div class="field"><label>Я — это</label><select id="s-me">
+      ${S.data.people.map(p=>`<option ${p===S.me?'selected':''}>${p}</option>`).join('')}</select></div>
+    <div class="field"><label>Откладывать, % от дохода</label><input id="s-pct" type="number" value="${st.savePct||10}"></div>
+    <div class="field"><label>Напоминать откладывать, число месяца</label><input id="s-day" type="number" min="1" max="28" value="${st.remindDay||5}"></div>
+    <div class="field"><label>URL веб-приложения</label><input id="s-api" value="${S.api}"></div>
+    <div class="field"><label>Ключ доступа</label><input id="s-key" value="${S.key}"></div>
+    <p class="sub" style="margin-top:12px">Разрешить уведомления браузера — тогда напоминание придёт даже без открытого приложения (пока вкладка жива).</p>
+    <button class="btn ghost" id="s-notify" style="margin-top:8px">Включить уведомления</button>
+  `, async box=>{
+    S.me = box.querySelector('#s-me').value; store.set('me', S.me);
+    S.api = box.querySelector('#s-api').value.trim(); store.set('api', S.api);
+    S.key = box.querySelector('#s-key').value.trim(); store.set('key', S.key);
+    await api('saveSettings', {settings:{ savePct: box.querySelector('#s-pct').value, remindDay: box.querySelector('#s-day').value }});
+    await reload(); render(); toast('Настройки сохранены');
+  }).querySelector('#s-notify').onclick = ()=> Notification && Notification.requestPermission();
+}
+
+function openLimits(){
+  const lim = S.data.limits||{};
+  modal('🎯 Лимиты на месяц', S.data.categories.map(c=>`
+    <div class="field"><label>${emojiOf(c)} ${nameOf(c)}</label>
+      <input type="number" data-lim="${c}" placeholder="без лимита" value="${lim[c]||''}"></div>`).join(''),
+  async box=>{
+    const out = {};
+    box.querySelectorAll('[data-lim]').forEach(i=>{ if(Number(i.value)>0) out[i.dataset.lim]=Number(i.value); });
+    await api('saveLimits', {limits: out});
+    await reload(); render(); toast('Лимиты обновлены');
+  });
+}
+
+function openGoal(){
+  const st = S.data.settings||{};
+  modal('🏦 Цель накоплений', `
+    <div class="field"><label>Название</label><input id="g-name" value="${st.goalName||'Подушка безопасности'}"></div>
+    <div class="field"><label>Сумма цели, ₴</label><input id="g-sum" type="number" value="${st.goal||''}" placeholder="50000"></div>
+  `, async box=>{
+    await api('saveSettings', {settings:{ goalName: box.querySelector('#g-name').value, goal: box.querySelector('#g-sum').value }});
+    await reload(); render(); toast('Цель обновлена');
+  });
+}
+
+/* ═══════════════════ ГОЛОС ═══════════════════ */
+let rec = null, listening = false;
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const tEl = document.getElementById('transcript');
+  const mic = document.getElementById('mic');
+  const hint = document.getElementById('mic-hint');
+  if(!SR){ tEl.focus(); return; }
+
+  if(listening){ rec.stop(); return; }
+
+  rec = new SR();
+  rec.lang = 'ru-RU'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  let base = tEl.textContent.trim();
+  rec.onstart = ()=>{ listening = true; mic.classList.add('rec'); hint.textContent = 'Слушаю… нажми ещё раз, когда закончишь'; };
+  rec.onresult = e=>{
+    let interim = '', final = '';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) final += t + ' '; else interim += t;
+    }
+    if(final) base = (base + ' ' + final).trim();
+    tEl.textContent = (base + ' ' + interim).trim();
+  };
+  rec.onerror = e=>{ hint.textContent = e.error==='not-allowed' ? 'Нужен доступ к микрофону' : 'Не расслышал, попробуй ещё'; };
+  rec.onend = ()=>{
+    listening = false; mic.classList.remove('rec');
+    hint.textContent = 'Готово — проверь разбор ниже';
+    doParse();
+  };
+  rec.start();
+}
+
+function doParse(){
+  const text = document.getElementById('transcript').textContent.trim();
+  if(!text) return;
+  const parsed = parseSpeech(text);
+  if(!parsed.length){ toast('Не нашёл сумму в тексте', true); return; }
+  S.drafts = S.drafts.concat(parsed);
+  render();
+}
+
+/* ═══════════════════ СОБЫТИЯ ═══════════════════ */
+function bind(){
+  const $ = s => document.getElementById(s);
+  const on = (id, ev, fn) => { const e = $(id); if(e) e.addEventListener(ev, fn); };
+
+  on('do-connect','click', async ()=>{
+    S.api = $('set-api').value.trim(); S.key = $('set-key').value.trim();
+    store.set('api', S.api); store.set('key', S.key);
+    try{ await reload(); render(); toast('Подключено'); }
+    catch(e){ toast(e.message, true); }
+  });
+
+  on('open-settings','click', openSettings);
+  on('open-limits','click', openLimits);
+  on('open-goal','click', openGoal);
+  on('mic','click', toggleVoice);
+  on('parse-btn','click', doParse);
+  on('clear-btn','click', ()=>{ document.getElementById('transcript').textContent=''; S.drafts=[]; render(); });
+
+  document.querySelectorAll('#who button').forEach(b=> b.onclick = ()=>{ S.me=b.dataset.p; store.set('me',S.me); render(); });
+  document.querySelectorAll('#qtype button').forEach(b=> b.onclick = ()=>{ S.quick.type=b.dataset.t; S.quick.category=''; render(); });
+  document.querySelectorAll('#qcats button').forEach(b=> b.onclick = ()=>{ S.quick.category=b.dataset.c; render(); });
+  document.querySelectorAll('#pad button').forEach(b=> b.onclick = ()=>{
+    const k=b.dataset.k;
+    if(k==='⌫') S.quick.amount = S.quick.amount.slice(0,-1);
+    else if(k==='.' && S.quick.amount.includes('.')) return;
+    else S.quick.amount += k;
+    document.getElementById('qamount').textContent = (S.quick.amount||'0') + ' ₴';
+  });
+
+  on('qsave','click', async ()=>{
+    const amt = parseFloat(S.quick.amount);
+    if(!amt) return toast('Введи сумму', true);
+    const item = { type:S.quick.type, amount:amt, person:S.me, date:today(), comment:'' };
+    if(S.quick.type==='expense') item.category = S.quick.category || S.data.categories.find(c=>nameOf(c).startsWith('Друг')) || S.data.categories[0];
+    if(S.quick.type==='income')  item.source   = S.quick.category || 'Другое';
+    try{
+      await api('add', {items:[item]});
+      S.quick = {amount:'', category:'', type:S.quick.type};
+      await reload(); render(); toast('Записал ' + fmt(amt) + ' ₴');
+    }catch(e){ toast(e.message, true); }
+  });
+
+  // чеки-черновики
+  document.querySelectorAll('.receipt').forEach(r=>{
+    const i = Number(r.dataset.i);
+    r.querySelectorAll('[data-f]').forEach(inp=>{
+      inp.addEventListener('change', ()=>{
+        S.drafts[i][inp.dataset.f] = inp.dataset.f==='amount' ? parseFloat(inp.value)||0 : inp.value;
+      });
+    });
+    const del = r.querySelector('[data-del]');
+    if(del) del.onclick = ()=>{ S.drafts.splice(i,1); render(); };
+  });
+
+  on('save-all','click', async e=>{
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Записываю…';
+    try{
+      const r = await api('add', {items: S.drafts});
+      S.drafts = []; document.getElementById('transcript') && (document.getElementById('transcript').textContent='');
+      await reload(); render(); toast('Записано: ' + r.count);
+    }catch(err){ toast(err.message, true); btn.disabled=false; }
+  });
+
+  document.querySelectorAll('#save-now').forEach(b=> b.onclick = async ()=>{
+    const preset = Number(b.dataset.amt)||0;
+    const val = prompt('Сколько отложить, ₴?', preset || 500);
+    if(!val) return;
+    try{
+      await api('add', {items:[{type:'saving', amount:parseFloat(val), person:S.me, date:today(), comment:'Отложено'}]});
+      await reload(); render(); toast('В копилке +' + fmt(parseFloat(val)) + ' ₴');
+    }catch(e){ toast(e.message, true); }
+  });
+
+  document.querySelectorAll('[data-del-id]').forEach(b=> b.onclick = async ()=>{
+    if(!confirm('Удалить запись?')) return;
+    try{ await api('delete', {kind:b.dataset.delKind, id:b.dataset.delId}); await reload(); render(); toast('Удалено'); }
+    catch(e){ toast(e.message, true); }
+  });
+
+  document.querySelectorAll('[data-pay]').forEach(b=> b.onclick = async ()=>{
+    const v = prompt('Сумма платежа по долгу, ₴');
+    if(!v) return;
+    try{ await api('payDebt', {id:b.dataset.pay, amount:parseFloat(v), person:S.me, date:today()});
+      await reload(); render(); toast('Платёж записан'); }
+    catch(e){ toast(e.message, true); }
+  });
+}
+
+document.getElementById('nav').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.tab = b.dataset.tab; render(); window.scrollTo({top:0});
+});
+
+/* ═══════════════════ СТАРТ ═══════════════════ */
+(async function init(){
+  if(!S.api || !S.key){ render(); return; }
+  try{
+    await reload();
+    render();
+    checkReminder();
+  }catch(e){
+    document.getElementById('app').innerHTML =
+      `<div class="card" style="margin-top:40px"><h3>Не получилось подключиться</h3>
+       <p class="sub">${e.message}</p>
+       <button class="btn ghost" id="reset" style="margin-top:12px">Ввести адрес заново</button></div>`;
+    document.getElementById('reset').onclick = ()=>{ S.api=''; store.set('api',''); render(); };
+  }
+})();
+
+function checkReminder(){
+  const st = S.data.settings||{};
+  const day = Number(st.remindDay||5);
+  const m = monthOf(today());
+  const saved = S.data.savings.some(x=>monthOf(x.date)===m);
+  if(new Date().getDate() >= day && !saved && 'Notification' in window && Notification.permission==='granted'){
+    new Notification('Пора отложить деньги', { body:'В этом месяце в копилку ещё ничего не ушло.' });
+  }
+}
+</script>
+</body>
+</html>
